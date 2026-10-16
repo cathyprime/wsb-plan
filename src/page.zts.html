@@ -27,8 +27,9 @@ body {
 }
 .lesson {
   box-sizing: border-box;
+  --card-h: 230px;
   width: 180px;
-  min-height: 230px;
+  min-height: var(--card-h);
   padding: 0.6rem 0.8rem;
   border: 1px solid color-mix(in srgb, CanvasText 45%, transparent);
   display: flex;
@@ -47,7 +48,12 @@ body {
   overflow-wrap: anywhere;
   hyphens: auto;
   text-align: center;
-  margin: 0.2rem 0 0.4rem 0;
+  height: calc(var(--card-h) * 0.22);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  margin: 0.2rem 0 0 0;
 }
 .lesson hr {
   width: 100%;
@@ -62,7 +68,7 @@ body {
   margin: 0 0 0.6rem 0;
   min-height: 1em;
 }
-.teacher { margin: 0 0 0.5rem 0; font-size: 0.85rem; }
+.teacher { margin: 0 0 0.5rem 0; font-size: 0.85rem; text-align: center; }
 .meta {
   display: flex;
   flex-direction: column;

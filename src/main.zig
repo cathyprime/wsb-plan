@@ -144,9 +144,21 @@ fn isMine(group: []const u8) bool {
     return false;
 }
 
+fn groupRank(l: Lesson) u8 {
+    return if (isMine(l.group)) 0 else 1;
+}
+
 fn lessThan(_: void, a: Lesson, b: Lesson) bool {
     const dc = std.mem.order(u8, a.date, b.date);
     if (dc != .eq) return dc == .lt;
+
+    const ra = groupRank(a);
+    const rb = groupRank(b);
+    if (ra != rb) return ra < rb;
+
+    const gc = std.mem.order(u8, a.group, b.group);
+    if (gc != .eq) return gc == .lt;
+
     return std.mem.order(u8, a.start, b.start) == .lt;
 }
 
