@@ -1,9 +1,0 @@
-{% import "lesson.html" as lesson %}
-{% macro section(day) %}
-<section class="day">
-  <h2 class="day-heading">{{ day.heading }}</h2>
-  <div class="cards">
-    {% for l in day.lessons %}{% call lesson::card(l) %}{% endfor %}
-  </div>
-</section>
-{% endmacro %}
