@@ -4,3 +4,9 @@ version = "0.1.0"
 edition = "2024"
 
 [dependencies]
+anyhow = "1.0.104"
+askama = "0.16.1"
+axum = "0.8.9"
+calamine = "0.36.1"
+csv = "1.4.0"
+tokio = { version = "1.53.3", features = ["rt-multi-thread", "macros", "net"] }
