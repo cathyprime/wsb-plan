@@ -40,8 +40,29 @@ fn regen(day: i64) !void {
     PAGE_DAY = day;
 }
 
-const weekday_abbr = [_][]const u8{ "Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat" };
-const month_abbr = [_][]const u8{ "Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec" };
+const weekday_abbr = [_][]const u8{
+    "Niedziela",
+    "Poniedziałek",
+    "Wtorek",
+    "Środa",
+    "Czwartek",
+    "Piątek",
+    "Sobota"
+};
+const month_abbr = [_][]const u8{
+    "Sty.",
+    "Lut.",
+    "Mar.",
+    "Kwi.",
+    "Maj",
+    "Cze.",
+    "Lip.",
+    "Sie.",
+    "Wrz.",
+    "Paź.",
+    "Lis.",
+    "Gru."
+};
 
 const Lesson = struct {
     date: []const u8 = "",
