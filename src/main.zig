@@ -8,7 +8,37 @@ const Allocator = std.mem.Allocator;
 
 const tmpl = @embedFile("page.zts.html");
 
+var page_rw: Io.RwLock = .init;
 var PAGE: []const u8 = "";
+var PAGE_DAY: i64 = 0;
+var PAGE_COUNT: usize = 0;
+
+var g_gpa: Allocator = undefined;
+var g_io: Io = undefined;
+var g_dir: []const u8 = "";
+
+fn currentDay() i64 {
+    const ts = Io.Timestamp.now(g_io, .real);
+    const secs: i64 = @intCast(@divFloor(ts.nanoseconds, 1_000_000_000));
+    return @divFloor(secs, 86400);
+}
+
+// Re-reads the CSVs and re-renders PAGE for `day`. Caller must hold page_rw exclusively.
+fn regen(day: i64) !void {
+    var scratch = std.heap.ArenaAllocator.init(g_gpa);
+    defer scratch.deinit();
+    const a = scratch.allocator();
+
+    const lessons = try loadLessons(a, g_io, g_dir);
+    std.sort.pdq(Lesson, lessons, {}, lessThan);
+    const rendered = try renderPage(a, lessons, day);
+
+    const page = try g_gpa.dupe(u8, rendered);
+    if (PAGE.len > 0) g_gpa.free(PAGE);
+    PAGE = page;
+    PAGE_COUNT = lessons.len;
+    PAGE_DAY = day;
+}
 
 const weekday_abbr = [_][]const u8{ "Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat" };
 const month_abbr = [_][]const u8{ "Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec" };
@@ -232,8 +262,23 @@ fn renderPage(a: Allocator, lessons: []Lesson, today: i64) ![]const u8 {
 }
 
 fn index(_: *httpz.Request, res: *httpz.Response) !void {
+    const today = currentDay();
+
+    page_rw.lockSharedUncancelable(g_io);
+    if (today <= PAGE_DAY) {
+        defer page_rw.unlockShared(g_io);
+        res.content_type = .HTML;
+        res.body = try res.arena.dupe(u8, PAGE);
+        return;
+    }
+    page_rw.unlockShared(g_io);
+
+    page_rw.lockUncancelable(g_io);
+    defer page_rw.unlock(g_io);
+    if (today > PAGE_DAY) regen(today) catch {};
+
     res.content_type = .HTML;
-    res.body = PAGE;
+    res.body = try res.arena.dupe(u8, PAGE);
 }
 
 pub fn main(init: std.process.Init) !void {
@@ -246,9 +291,6 @@ pub fn main(init: std.process.Init) !void {
         break :blk std.fmt.parseInt(u16, s, 10) catch 8000;
     };
 
-    const lessons = try loadLessons(a, io, dir_path);
-    std.sort.pdq(Lesson, lessons, {}, lessThan);
-
     if (init.environ_map.get("WSB_PLAN_GROUPS")) |raw| {
         var groups: std.ArrayList([]const u8) = .empty;
         var it = std.mem.splitScalar(u8, raw, ',');
@@ -260,11 +302,11 @@ pub fn main(init: std.process.Init) !void {
         highlight_groups = try groups.toOwnedSlice(a);
     }
 
-    const ts = Io.Timestamp.now(io, .real);
-    const secs: i64 = @intCast(@divFloor(ts.nanoseconds, 1_000_000_000));
-    const today = @divFloor(secs, 86400);
+    g_gpa = init.gpa;
+    g_io = io;
+    g_dir = dir_path;
 
-    PAGE = try renderPage(a, lessons, today);
+    try regen(currentDay());
 
     var server = try httpz.Server(void).init(io, init.gpa, .{ .address = .localhost(port) }, {});
     defer server.deinit();
@@ -276,7 +318,7 @@ pub fn main(init: std.process.Init) !void {
     const log = &stderr.interface;
     try log.print(
         "loaded {d} lessons; serving on http://127.0.0.1:{d}/\n",
-        .{ lessons.len, port },
+        .{ PAGE_COUNT, port },
     );
     try log.flush();
 
