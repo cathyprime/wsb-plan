@@ -1,7 +1,11 @@
 use std::path::PathBuf;
+use std::sync::RwLock;
 
+use axum::response::Html;
 use axum::{routing::get, Router};
 use tokio::net::TcpListener;
+
+static PAGE: RwLock<String> = RwLock::new(String::new());
 
 struct Config {
     data_dir: PathBuf,
@@ -38,6 +42,11 @@ async fn main() -> anyhow::Result<()> {
     Ok(())
 }
 
-async fn index() -> &'static str {
-    "wsb-plan: up"
+async fn index() -> Html<String> {
+    let page = PAGE.read().unwrap();
+    if page.is_empty() {
+        Html("<p>no schedule uploaded yet</p>".to_string())
+    } else {
+        Html(page.clone())
+    }
 }
