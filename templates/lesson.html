@@ -1,0 +1,24 @@
+{% macro card(l) %}
+<article class="lesson">
+  <header class="hours">
+    <span class="start">{{ l.start }}</span>
+    <span class="stop">{{ l.stop }}</span>
+  </header>
+  <h3 class="subject">{{ l.subject }}</h3>
+  <hr>
+  <p class="room">
+    {%- if l.room.is_empty() -%}
+      {%- if l.link.is_some() %}online{% endif -%}
+    {%- else -%}
+      {{ l.room }}
+    {%- endif -%}
+  </p>
+  <p class="teacher">{{ l.instructor }}</p>
+  <div class="meta">
+    {% if l.form.is_empty() == false %}<span>{{ l.form }}</span>{% endif %}
+    {% if l.subform.is_empty() == false %}<span>{{ l.subform }}</span>{% endif %}
+    {% if l.group.is_empty() == false %}<span>{{ l.group }}</span>{% endif %}
+    {% if let Some(link) = l.link %}<span><a href="{{ link }}">meeting link</a></span>{% endif %}
+  </div>
+</article>
+{% endmacro %}

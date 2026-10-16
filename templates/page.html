@@ -1,0 +1,77 @@
+{% import "day.html" as day %}<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>wsb-plan · schedule</title>
+  <style>
+    :root { color-scheme: light dark; }
+    body {
+      margin: 0;
+      padding: 1.5rem;
+      font-family: "DejaVu Sans Mono", ui-monospace, monospace;
+      background: Canvas;
+      color: CanvasText;
+    }
+    .day { margin-bottom: 2.5rem; }
+    .day-heading {
+      font-weight: 400;
+      font-size: 1.1rem;
+      margin: 0 0 0.75rem 0;
+    }
+    .cards {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+    .lesson {
+      box-sizing: border-box;
+      width: 180px;
+      min-height: 230px;
+      padding: 0.6rem 0.8rem;
+      border: 1px solid color-mix(in srgb, CanvasText 45%, transparent);
+      display: flex;
+      flex-direction: column;
+    }
+    .hours {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.7rem;
+      color: color-mix(in srgb, CanvasText 75%, transparent);
+    }
+    .subject {
+      font-weight: 400;
+      font-size: 1.15rem;
+      text-align: center;
+      margin: 0.2rem 0 0.4rem 0;
+    }
+    .lesson hr {
+      width: 100%;
+      border: none;
+      border-top: 1px solid CanvasText;
+      margin: 0.3rem 0 0.6rem 0;
+    }
+    .room {
+      text-align: center;
+      font-size: 0.75rem;
+      color: color-mix(in srgb, CanvasText 75%, transparent);
+      margin: 0 0 0.6rem 0;
+      min-height: 1em;
+    }
+    .teacher { margin: 0 0 0.5rem 0; font-size: 0.85rem; }
+    .meta {
+      display: flex;
+      flex-direction: column;
+      gap: 0.15rem;
+      font-size: 0.75rem;
+      color: color-mix(in srgb, CanvasText 70%, transparent);
+      margin-top: auto;
+    }
+    .meta a { color: AccentColor; }
+  </style>
+</head>
+<body>
+  {% for d in days %}{% call day::section(d) %}{% endfor %}
+  {% if days.is_empty() %}<p>no upcoming classes</p>{% endif %}
+</body>
+</html>
