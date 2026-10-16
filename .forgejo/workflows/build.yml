@@ -1,0 +1,22 @@
+name: build
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: docker
+    container:
+      image: git.cathy64.cc/rad/zig:0.16.0
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build static x86_64-linux binary
+        run: zig build -Dtarget=x86_64-linux-musl --release
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v3
+        with:
+          name: wsb-plan-x86_64-linux
+          path: zig-out/bin/wsb-plan
+          retention-days: 2
